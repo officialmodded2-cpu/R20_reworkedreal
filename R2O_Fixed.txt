@@ -1,0 +1,735 @@
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+if game.PlaceId == 6403373529 or game.PlaceId == 11520107397 or game.PlaceId == 9015014224 then
+
+    -- ========================
+    --   BYPASS
+    -- ========================
+    local bypass
+    bypass = hookmetamethod(game, "__namecall", function(method, ...)
+        local nm = getnamecallmethod()
+        if nm == "FireServer" then
+            if method == game.ReplicatedStorage:FindFirstChild("Ban") then return end
+            if method == game.ReplicatedStorage:FindFirstChild("AdminGUI") then return end
+            if method == game.ReplicatedStorage:FindFirstChild("WalkSpeedChanged") then return end
+        end
+        return bypass(method, ...)
+    end)
+
+    if setfpscap then
+        setfpscap(120)
+    end
+
+    -- ========================
+    --   LOAD LIBRARIES
+    -- ========================
+    local Gloves   = loadstring(game:HttpGet("https://raw.githubusercontent.com/cheesynob39/R2O/main/Files/Gloves.lua"))()
+    local Functions = loadstring(game:HttpGet("https://raw.githubusercontent.com/cheesynob39/R2O/main/Files/Functions.lua"))()
+    local Coasting  = loadstring(game:HttpGet("https://raw.githubusercontent.com/cheesynob39/Coasting/main/Source.lua"))()
+
+    -- ========================
+    --   VARIABLES (fixed: all declared properly)
+    -- ========================
+    local player    = game.Players.LocalPlayer
+    local Time      = 0    -- Fish Farm timer (was missing)
+    local WS1       = 16   -- WalkSpeed default (was missing)
+    local WS2       = 50   -- JumpPower default (was missing)
+    local Farming   = false -- referenced in Anti-Stun but never declared
+
+    -- Toggle flags
+    local autoBob       = false
+    local slappleFarm   = false
+    local fishFarm      = false
+    local allFarming    = false
+    local autoReverse   = false
+    local autoShuk      = false
+    local autoJoin      = false
+    local slapAura      = false
+    local antiRagdoll   = false
+    local antiAdmins    = false
+    local antiHallow    = false
+    local antiZH        = false
+    local antiReaper    = false
+    local antiPusher    = false
+    local antiBooster   = false
+    local AntiSquid     = false
+    local antiMail      = false
+    local antiStun      = false
+    local Auto_Remove   = false
+    local autoSet1      = false
+    local autoSet2      = false
+    local errorSpam     = false
+    local Invis_Reverse = false
+    local autoThanos    = false
+    local spamSpace     = false
+    local autoInvis     = false
+
+    local function getGlove()
+        return player.leaderstats.Glove.Value
+    end
+
+    -- ========================
+    --   TABS & SECTIONS
+    -- ========================
+    local Farms    = Coasting:CreateTab("Autofarms")
+    local Farms1   = Farms:CreateSection("Slaps")
+    local Farms2   = Farms:CreateSection("Badges")
+
+    local Combat   = Coasting:CreateTab("Combat")
+    local Combat1  = Combat:CreateSection("Main")
+    local Combat2  = Combat:CreateSection("Godmodes")
+
+    local Perks    = Coasting:CreateTab("Perks")
+    local Perks1   = Perks:CreateSection("Anti Stuff")
+    local Perks2   = Perks:CreateSection("Other Stuff")
+
+    local Plr      = Coasting:CreateTab("Player")
+    local Plr1     = Plr:CreateSection("Local")
+    local Plr2     = Plr:CreateSection("FE")
+
+    local Credits  = Coasting:CreateTab("Credits")
+    local Credits1 = Credits:CreateSection("Coding")
+    local Credits2 = Credits:CreateSection("I D K")
+
+    -- ========================
+    --   AUTOFARMS — BADGES
+    -- ========================
+
+    -- Bob Farm
+    Farms2:CreateToggle("Bob Farm", function(bool)
+        autoBob = bool
+        if autoBob then
+            while autoBob and task.wait() do
+                game.ReplicatedStorage.Duplicate:FireServer(true)
+                task.wait(5.1)
+            end
+        end
+    end)
+
+    -- Slapple Farm
+    Farms2:CreateToggle("Slapple Farm", function(bool)
+        slappleFarm = bool
+        if bool then
+            while slappleFarm do
+                task.wait(.001)
+                for _, inst in next, workspace.Arena.island5.Slapples:GetDescendants() do
+                    if inst.ClassName == "TouchTransmitter" then
+                        firetouchinterest(player.Character.Head, inst.Parent, 0)
+                        firetouchinterest(player.Character.Head, inst.Parent, 1)
+                    end
+                end
+            end
+        end
+    end)
+
+    -- Fish Farm (fixed: Time variable now declared above)
+    Farms2:CreateToggle("Fish Farm", function(bool)
+        fishFarm = bool
+        if bool then
+            if player.Character:FindFirstChild("entered") and getGlove() == "ZZZZZZZ" then
+                player.Character.HumanoidRootPart.CFrame = workspace["Bed [ OvErCrInGe02#0658 ] "].Bed3.CFrame * CFrame.new(0, 0, -1)
+                task.wait(.5)
+                game:GetService("ReplicatedStorage").ZZZZZZZSleep:FireServer()
+            else
+                print("FAILED TO TELEPORT TO SAFE SPOT PLEASE DO IT MANUALLY")
+            end
+            task.wait()
+
+            Time = 0
+            while fishFarm and task.wait() do
+                if getGlove() == "ZZZZZZZ" and workspace:WaitForChild(player.Name):FindFirstChild("entered") then
+                    if workspace:WaitForChild(player.Name):FindFirstChild("Ragdolled").Value then
+                        task.wait(1)
+                        Time += 1
+                        print("Asleep For: " .. Time .. "s | " .. (3600 - Time) .. "s Left")
+                    else
+                        Time = 0
+                    end
+                end
+            end
+        else
+            player.Character.Humanoid.Health = 0
+        end
+    end)
+
+    -- Get Tycoon
+    Farms2:CreateButton("Get Tycoon", function()
+        local BadgeService = game:GetService("BadgeService")
+        if not BadgeService:UserHasBadgeAsync(player.UserId, 2129212145) then
+            if player.Character:FindFirstChild("entered") == nil then
+                repeat task.wait(.5)
+                    firetouchinterest(player.Character:FindFirstChild("Head"), workspace.Lobby.Teleport1.TouchInterest.Parent, 0)
+                    firetouchinterest(player.Character:FindFirstChild("Head"), workspace.Lobby.Teleport1.TouchInterest.Parent, 1)
+                until player.Character:FindFirstChild("entered")
+            end
+            task.wait()
+            repeat task.wait(.5)
+                player.Character.HumanoidRootPart.CFrame = workspace.Arena.Plate.CFrame * CFrame.new(0, -2, 0)
+            until BadgeService:UserHasBadgeAsync(player.UserId, 2129212145)
+            player.Character.HumanoidRootPart.CFrame = workspace.Arena.Plate.CFrame * CFrame.new(0, 2, 0)
+        end
+    end)
+
+    -- Get [ REDACTED ] (fixed: Door wraps back to 1 instead of going out of bounds)
+    Farms2:CreateButton("Get [ REDACTED ]", function()
+        local BadgeService = game:GetService("BadgeService")
+        local Door = 1
+        local Doors = workspace.PocketDimension.Doors
+        local doorCount = #Doors:GetChildren()
+        if not BadgeService:UserHasBadgeAsync(player.UserId, 2124847850) and player.leaderstats.Slaps.Value >= 5000 then
+            repeat
+                task.wait(.25)
+                local doorObj = Doors:FindFirstChild(tostring(Door))
+                if doorObj then
+                    player.Character.HumanoidRootPart.CFrame = doorObj.CFrame
+                end
+                Door = (Door % doorCount) + 1  -- fixed: wraps around properly
+                task.wait(5)
+            until BadgeService:UserHasBadgeAsync(player.UserId, 2124847850)
+        else
+            print("YOU ALREADY HAVE [ R E D A C T E D ] OR YOU DON'T HAVE 5K SLAPS")
+        end
+    end)
+
+    -- ========================
+    --   AUTOFARMS — SLAPS
+    -- ========================
+
+    -- Universal Slap Farm (fixed: setfpscap guard added)
+    Farms1:CreateToggle("Universal Slap Farm", function(bool)
+        allFarming = bool
+        Farming = bool
+        if bool then
+            if setfpscap then setfpscap(50) end
+            pcall(function()
+                workspace.DEATHBARRIER.CanTouch  = false
+                workspace.DEATHBARRIER2.CanTouch = false
+                workspace.dedBarrier.CanTouch    = false
+            end)
+
+            while allFarming and task.wait() do
+                pcall(function()
+                    for _, Human in next, game.Players:GetPlayers() do
+                        if Human ~= player
+                            and Human.Character
+                            and not Human.Character:FindFirstChild("isParticipating")
+                            and Human.Character:FindFirstChild("Torso")
+                            and Human.Character:FindFirstChild("Head")
+                            and Human.Character:FindFirstChild("entered")
+                            and Human.Character.Head:FindFirstChild("UnoReverseCard") == nil
+                            and Human.Character:FindFirstChild("rock") == nil
+                            and Human.Character.Ragdolled.Value == false
+                        then
+                            if player.Character:FindFirstChild("entered") and player.Character:FindFirstChild("HumanoidRootPart") then
+                                task.wait(.1)
+                                player.Character:WaitForChild("HumanoidRootPart").CFrame = Human.Character:FindFirstChild("Right Leg").CFrame * CFrame.new(6, -5, 6)
+                                task.wait()
+                                player.Character:WaitForChild("Humanoid").PlatformStand = true
+                                task.wait(.25)
+                                shared.gloveHits[getGlove()]:FireServer(Human.Character:FindFirstChild("Torso"))
+                                task.wait(.25)
+                            end
+                        end
+                    end
+                end)
+            end
+        else
+            if setfpscap then setfpscap(120) end
+            pcall(function()
+                workspace.DEATHBARRIER.CanTouch  = true
+                workspace.DEATHBARRIER2.CanTouch = true
+                workspace.dedBarrier.CanTouch    = true
+            end)
+            if player.Character.Humanoid.PlatformStand == true then
+                task.wait(3)
+                player.Character.Humanoid.PlatformStand = false
+            end
+        end
+    end)
+
+    -- ========================
+    --   COMBAT — MAIN
+    -- ========================
+
+    -- Bully People [Shukuchi]
+    Combat1:CreateToggle("Bully People [ Shukuchi ]", function(bool)
+        autoShuk = bool
+        if bool then
+            while autoShuk do
+                task.wait()
+                pcall(function()
+                    if getGlove() == "Shukuchi" then
+                        for _, x in pairs(game.Players:GetPlayers()) do
+                            if x ~= player and x.Character and 150 >= (player.Character.HumanoidRootPart.Position - x.Character.HumanoidRootPart.Position).Magnitude then
+                                game.ReplicatedStorage.SM:FireServer(x)
+                            end
+                        end
+                    end
+                end)
+            end
+        end
+    end)
+
+    -- Explosion Aura
+    Combat1:CreateToggle("Explosion Aura [ OP ]", function(bool)
+        local spamExplode = bool
+        if spamExplode then
+            while spamExplode and task.wait(.01) do
+                game:GetService("ReplicatedStorage"):WaitForChild("rhythmevent"):FireServer("AoeExplosion", 86)
+            end
+        end
+    end)
+
+    -- Slap Aura
+    Combat1:CreateToggle("Slap Aura", function(bool)
+        slapAura = bool
+        if bool then
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "[WARNING]",
+                Text  = "DO NOT SLAP MORE THAN 3 PEOPLE (YOU WILL BE KICKED)",
+                Icon  = "rbxassetid://"
+            })
+            while slapAura do
+                task.wait(.005)
+                pcall(function()
+                    for _, Player in next, game.Players:GetPlayers() do
+                        if Player ~= player
+                            and Player.Character
+                            and Player.Character:FindFirstChild("entered")
+                            and Player.Character:FindFirstChild("Head")
+                            and Player.Character.Head:FindFirstChild("UnoReverseCard") == nil
+                            and Player.Character:FindFirstChild("rock") == nil
+                            and player.Character:FindFirstChild("HumanoidRootPart")
+                        then
+                            local mag = (player.Character.HumanoidRootPart.Position - Player.Character.HumanoidRootPart.Position).Magnitude
+                            task.wait()
+                            if mag <= 25 then
+                                shared.gloveHits[getGlove()]:FireServer(Player.Character:WaitForChild("Head"))
+                            end
+                        end
+                    end
+                end)
+            end
+        end
+    end)
+
+    -- ========================
+    --   COMBAT — GODMODES
+    -- ========================
+
+    -- Reverse Godmode
+    Combat2:CreateToggle("Reverse Godmode", function(bool)
+        autoReverse = bool
+        if bool then
+            while autoReverse and task.wait() do
+                local Character = workspace:WaitForChild(player.Name)
+                if getGlove() == "Reverse" and Character:FindFirstChild("entered") then
+                    task.wait(5.7)
+                    game:GetService("ReplicatedStorage"):WaitForChild("ReverseAbility"):FireServer()
+                end
+            end
+        end
+    end)
+
+    -- Anti Ragdoll (fixed: kills then waits for new character properly)
+    Combat2:CreateToggle("Anti Ragdoll", function(bool)
+        antiRagdoll = bool
+        if bool then
+            player.Character.Humanoid.Health = 0
+            player.CharacterAdded:Connect(function(Character)
+                if not antiRagdoll then return end
+                task.wait()
+                local ragdolled = Character:WaitForChild("Ragdolled")
+                ragdolled.Changed:Connect(function()
+                    if ragdolled.Value == true and antiRagdoll == true then
+                        repeat
+                            task.wait()
+                            if Character:FindFirstChild("Torso") then
+                                Character.Torso.Anchored = true
+                            end
+                        until not Character:FindFirstChild("Torso") or ragdolled.Value == false
+                        if Character:FindFirstChild("Torso") then
+                            Character.Torso.Anchored = false
+                        end
+                    end
+                end)
+            end)
+        end
+    end)
+
+    -- ========================
+    --   PERKS — ANTI STUFF
+    -- ========================
+
+    -- Anti Admins
+    Perks1:CreateToggle("Anti Admins", function(bool)
+        antiAdmins = bool
+        if bool then
+            game.Players.PlayerAdded:Connect(function(Plr)
+                if antiAdmins and Plr:GetRankInGroup(9950771) >= 2 then
+                    player:Kick("Admin / High Rank Detected")
+                end
+            end)
+        end
+    end)
+
+    -- Anti Hallow-Jack (fixed: used Disabled/Enabled correctly)
+    Perks1:CreateToggle("Anti Hallow-Jack", function(bool)
+        antiHallow = bool
+        local script = player.PlayerScripts:FindFirstChild("HallowJackAbilities")
+        if script then
+            script.Disabled = bool
+        end
+    end)
+
+    -- Anti Za Hando
+    Perks1:CreateToggle("Anti Za Hando", function(bool)
+        antiZH = bool
+        if bool then
+            while antiZH do
+                task.wait(.001)
+                for _, v in pairs(workspace:GetChildren()) do
+                    if v:IsA("Part") and v.Name == "Part" then
+                        v:Destroy()
+                    end
+                end
+            end
+        end
+    end)
+
+    -- Anti Reaper
+    Perks1:CreateToggle("Anti Reaper", function(bool)
+        antiReaper = bool
+        if bool then
+            while antiReaper do
+                task.wait(.001)
+                for _, v in pairs(player.Character:GetChildren()) do
+                    if v.Name == "DeathMark" then
+                        pcall(function()
+                            game:GetService("ReplicatedStorage").ReaperGone:FireServer(player.Character.DeathMark)
+                            game:GetService("Lighting"):WaitForChild("DeathMarkColorCorrection"):Destroy()
+                        end)
+                    end
+                end
+            end
+        end
+    end)
+
+    -- Anti Pusher
+    Perks1:CreateToggle("Anti Pusher", function(bool)
+        antiPusher = bool
+        if bool then
+            while antiPusher do
+                task.wait(.001)
+                for _, v in pairs(workspace:GetChildren()) do
+                    if v.Name == "wall" then
+                        v.CanCollide = false
+                    end
+                end
+            end
+        end
+    end)
+
+    -- Anti Booster
+    Perks1:CreateToggle("Anti Booster", function(bool)
+        antiBooster = bool
+        if bool then
+            local char = workspace[player.Name]
+            local existing = char:FindFirstChild("BoosterObject", true)
+            if existing then existing:Destroy() end
+            char.DescendantAdded:Connect(function(v)
+                if antiBooster and v.Name == "BoosterObject" then
+                    task.wait(.1)
+                    v:Destroy()
+                end
+            end)
+        end
+    end)
+
+    -- Anti Squid
+    Perks1:CreateToggle("Anti Squid", function(bool)
+        AntiSquid = bool
+        if bool then
+            while AntiSquid do
+                task.wait()
+                for _, v in pairs(player.PlayerGui.SquidInk:GetChildren()) do
+                    if v.Parent then v:Destroy() end
+                end
+            end
+        end
+    end)
+
+    -- Anti Mail
+    Perks1:CreateToggle("Anti Mail", function(bool)
+        antiMail = bool
+        if bool then
+            player.PlayerGui.DescendantAdded:Connect(function(UI)
+                if antiMail and UI.Name == "MailPopup" then
+                    UI.Frame.Visible = false
+                    task.wait()
+                    pcall(function()
+                        player.Character.Head.MailIcon:Destroy()
+                    end)
+                end
+            end)
+        else
+            local popup = player.PlayerGui:FindFirstChild("MailPopup")
+            if popup then
+                popup.Frame.Visible = true
+            end
+        end
+    end)
+
+    -- Anti Stun (fixed: Farming flag is now declared above)
+    Perks1:CreateToggle("Anti Stun", function(bool)
+        antiStun = bool
+        if bool then
+            while antiStun do
+                task.wait()
+                local hum = player.Character:FindFirstChild("Humanoid")
+                if hum
+                    and hum.PlatformStand == true
+                    and not Farming
+                    and not allFarming
+                    and player.Character.Ragdolled.Value == false
+                    and workspace:FindFirstChild("Shockwave")
+                then
+                    hum.PlatformStand = false
+                end
+            end
+        end
+    end)
+
+    -- ========================
+    --   PERKS — OTHER STUFF
+    -- ========================
+
+    -- Auto Enter Arena
+    Perks2:CreateToggle("Auto Enter Arena", function(bool)
+        autoJoin = bool
+        if bool then
+            while autoJoin do
+                task.wait()
+                repeat task.wait() until player.Character
+                if not player.Character:FindFirstChild("entered") and player.Character:FindFirstChild("HumanoidRootPart") then
+                    repeat task.wait(.005)
+                        firetouchinterest(player.Character:WaitForChild("Head"), workspace.Lobby.Teleport1.TouchInterest.Parent, 0)
+                        firetouchinterest(player.Character:WaitForChild("Head"), workspace.Lobby.Teleport1.TouchInterest.Parent, 1)
+                    until player.Character:FindFirstChild("entered")
+                end
+            end
+        end
+    end)
+
+    -- Disable Cube Of Death
+    Perks2:CreateToggle("Disable Cube Of Death", function(bool)
+        local cube = workspace.Arena.CubeOfDeathArea:FindFirstChild("the cube of death(i heard it kills)")
+        if cube then
+            cube.CanTouch = not bool
+        end
+    end)
+
+    -- Auto Remove Name
+    Perks2:CreateToggle("Auto Remove Name", function(bool)
+        Auto_Remove = bool
+        if bool then
+            local head = player.Character:FindFirstChild("Head")
+            if head and head:FindFirstChild("Nametag") then
+                local tl = head.Nametag:FindFirstChildOfClass("TextLabel")
+                if tl then tl:Destroy() end
+            end
+            player.CharacterAdded:Connect(function()
+                if not Auto_Remove then return end
+                repeat task.wait() until player.Character:FindFirstChild("Head")
+                local h = player.Character.Head
+                if h:FindFirstChild("Nametag") then
+                    local tl = h.Nametag:FindFirstChildOfClass("TextLabel")
+                    if tl then tl:Destroy() end
+                end
+            end)
+        end
+    end)
+
+    -- Anti Void (fixed: Color3.new values corrected from 255 to 1)
+    Perks2:CreateToggle("Anti Void", function(bool)
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v.Name == "dedBarrier" or v.Name == "ArenaBarrier"
+                or v.Name == "DEATHBARRIER" or v.Name == "DEATHBARRIER2"
+            then
+                v.CanCollide  = bool
+                if bool then
+                    v.Material     = Enum.Material.ForceField
+                    v.Color        = Color3.new(1, 1, 1)  -- fixed: was 255,255,255
+                    v.Transparency = 0.9
+                else
+                    v.Transparency = 1
+                end
+            end
+        end
+    end)
+
+    -- ========================
+    --   PLAYER — LOCAL
+    -- ========================
+
+    -- Walkspeed Slider
+    Plr1:CreateSlider("Walkspeed", 20, 300, 20, false, function(WS)
+        WS1 = WS
+        player.Character.Humanoid.WalkSpeed = WS
+    end)
+
+    -- Auto Set WalkSpeed
+    Plr1:CreateToggle("Auto Set WalkSpeed", function(bool)
+        autoSet1 = bool
+        if bool then
+            while autoSet1 do
+                task.wait()
+                local hum = workspace:WaitForChild(player.Name):FindFirstChild("Humanoid")
+                if hum and hum.WalkSpeed ~= WS1 then
+                    hum.WalkSpeed = WS1
+                end
+            end
+        end
+    end)
+
+    -- Jump Power Slider
+    Plr1:CreateSlider("Jump Power", 50, 300, 50, false, function(JP)
+        WS2 = JP
+        player.Character.Humanoid.JumpPower = JP
+    end)
+
+    -- Auto Set JumpPower
+    Plr1:CreateToggle("Auto Set JumpPower", function(bool)
+        autoSet2 = bool
+        if bool then
+            while autoSet2 do
+                task.wait()
+                local hum = workspace:WaitForChild(player.Name):FindFirstChild("Humanoid")
+                if hum and hum.JumpPower ~= WS2 then
+                    hum.JumpPower = WS2
+                end
+            end
+        end
+    end)
+
+    -- ========================
+    --   PLAYER — FE
+    -- ========================
+
+    -- Spam Error Sound
+    Plr2:CreateToggle("Spam Error Sound", function(bool)
+        errorSpam = bool
+        if bool then
+            while errorSpam do
+                task.wait()
+                game.ReplicatedStorage.ErrorDeath:FireServer()
+            end
+        end
+    end)
+
+    -- Invisible Reverse [FE]
+    Plr2:CreateToggle("Invisible Reverse [ FE ]", function(bool)
+        Invis_Reverse = bool
+        if bool then
+            while Invis_Reverse do
+                repeat task.wait(.005) until
+                    player.Character:FindFirstChild("SelectionBox", true)
+                    and player.Character:FindFirstChild("Head"):FindFirstChild("UnoReverseCard")
+                pcall(function()
+                    player.Character.Head["UnoReverseCard"]:Destroy()
+                    for _, v in pairs(player.Character:GetDescendants()) do
+                        if v.Name == "SelectionBox" then v:Destroy() end
+                    end
+                end)
+            end
+        end
+    end)
+
+    -- Spam Thanos Sound
+    Plr2:CreateToggle("Spam Thanos Sound", function(bool)
+        autoThanos = bool
+        if bool then
+            while autoThanos do
+                task.wait()
+                if getGlove() == "Thanos" then
+                    game.ReplicatedStorage.Illbeback:FireServer()
+                end
+            end
+        end
+    end)
+
+    -- Spam Space Sound
+    Plr2:CreateToggle("Spam Space Sound", function(bool)
+        spamSpace = bool
+        if bool then
+            while spamSpace do
+                task.wait()
+                if getGlove() == "Space" then
+                    game.ReplicatedStorage["ZeroGSound"]:FireServer()
+                    player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Landed)
+                end
+            end
+        else
+            for _ = 1, 5 do
+                task.wait()
+                pcall(function()
+                    player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Landed)
+                end)
+            end
+        end
+    end)
+
+    -- Auto Invis (fixed: fires immediately if already spawned)
+    Plr2:CreateToggle("Auto Invis", function(bool)
+        autoInvis = bool
+        local function doInvis()
+            if not autoInvis then return end
+            if player.leaderstats.Slaps.Value < 666 then return end
+            repeat task.wait() until
+                player.Character:FindFirstChild("Head")
+                and player.Character.Head:FindFirstChild("Nametag")
+            pcall(function()
+                player.Character.Head.Nametag:Destroy()
+                game.ReplicatedStorage.Ghostinvisibilitydeactivated:FireServer()
+                task.wait(.1)
+                local gloveClick = tostring(getGlove())
+                fireclickdetector(workspace.Lobby.Ghost.ClickDetector)
+                task.wait(.2)
+                game.ReplicatedStorage.Ghostinvisibilityactivated:FireServer()
+                task.wait(.2)
+                fireclickdetector(workspace.Lobby[gloveClick].ClickDetector)
+            end)
+        end
+
+        player.CharacterAdded:Connect(doInvis)
+        if bool and player.Character then
+            task.spawn(doInvis)  -- fire immediately if character exists
+        end
+    end)
+
+    -- ========================
+    --   CREDITS
+    -- ========================
+    Credits1:CreateButton("anakinn3568", function()
+        if setclipboard then setclipboard("anakinn3568") end
+    end)
+
+    Credits2:CreateButton("anakinn3568", function()
+        if setclipboard then setclipboard("anakinn3568") end
+    end)
+
+    Credits2:CreateButton("Discord Invite", function()
+        if setclipboard then setclipboard("https://discord.gg/zty372wma5") end
+    end)
+
+    -- ========================
+    --   SHARED CALLS (moved inside the if-block to prevent errors)
+    -- ========================
+    if shared.removeBlue then shared.removeBlue() end
+    if shared.autofarmTab then shared.autofarmTab() end
+    if shared.createBed then shared.createBed() end
+    if shared.chatPlr then shared.chatPlr() end
+
+end
